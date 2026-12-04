@@ -1,0 +1,43 @@
+<mujoco model="pan_tilt_gimbal">
+  <option timestep="0.002" gravity="0 0 -9.81"/>
+
+  <visual>
+    <global offwidth="640" offheight="480"/>
+  </visual>
+
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1"/>
+    <geom name="floor" type="plane" size="2 2 0.1" rgba="0.3 0.35 0.4 1"/>
+
+    <!-- Fixed base -->
+    <body name="base" pos="0 0 0.05">
+      <geom type="cylinder" size="0.08 0.05" rgba="0.2 0.2 0.2 1"/>
+
+      <!-- Pan stage: rotates left/right around the vertical (z) axis -->
+      <body name="pan" pos="0 0 0.08">
+        <joint name="pan" type="hinge" axis="0 0 1" range="-90 90" damping="0.05"/>
+        <geom type="box" size="0.04 0.04 0.03" rgba="0.9 0.75 0.1 1" mass="0.2"/>
+
+        <!-- Tilt stage: rotates up/down around the horizontal (y) axis -->
+        <body name="tilt" pos="0 0 0.06">
+          <joint name="tilt" type="hinge" axis="0 1 0" range="-45 45" damping="0.05"/>
+          <geom type="box" size="0.06 0.03 0.02" rgba="0.9 0.75 0.1 1" mass="0.1"/>
+          <!-- Camera body (the lens points along +x) -->
+          <geom type="cylinder" size="0.015 0.02" pos="0.07 0 0" euler="0 90 0" rgba="0.1 0.1 0.1 1" mass="0.02"/>
+          <camera name="gimbal_cam" pos="0.09 0 0" xyaxes="0 -1 0 0 0 1" fovy="60"/>
+        </body>
+      </body>
+    </body>
+
+    <!-- A target to look at later -->
+    <body name="target" pos="1 0 0.2" mocap="true">
+      <geom type="sphere" size="0.05" rgba="0.9 0.2 0.2 1" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- Position actuators: you send a target angle (radians) and they drive the joint to it -->
+    <position name="pan_motor" joint="pan" kp="2" ctrlrange="-1.57 1.57"/>
+    <position name="tilt_motor" joint="tilt" kp="2" ctrlrange="-0.78 0.78"/>
+  </actuator>
+</mujoco>
